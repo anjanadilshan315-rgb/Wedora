@@ -1,3 +1,4 @@
+import { setSession } from "./api";
 export class PremiumRequestError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
@@ -8,5 +9,7 @@ export async function premiumRequest<T>(path: string, method = "GET", data?: unk
   });
   const result = await response.json();
   if (!response.ok) throw new PremiumRequestError(result.error || "Please try again.", response.status);
+  if (result.data?.session && (path === "auth/login" || path === "auth/register")) setSession(result.data.session);
+  if (path === "auth/logout") setSession(null);
   return result.data as T;
 }

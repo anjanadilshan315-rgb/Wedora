@@ -72,15 +72,16 @@ export async function saveDraft(user: Owner, input: unknown, password?: unknown)
 }
 export async function publishInvitation(user: Owner, version: unknown, publish: boolean) {
   const row = await owned(user.id);
+  if (publish && row.admin_blocked) throw new StudioError(403, "This invitation has been blocked by the admin team. Please contact support.");
   if (publish) validate(JSON.parse(String(row.draft_details)), true);
   if (!Number.isSafeInteger(version)) throw new StudioError(400, "Reload your draft first.");
-  const result = await (await freeDatabase()).execute({ sql: `UPDATE premium_invitations SET published_details=${publish ? "draft_details" : "NULL"},published_password_hash=${publish ? "password_hash" : "NULL"},published_version=${publish ? "version" : "NULL"} WHERE owner_id=? AND version=?`, args: [user.id, Number(version)] });
+  const result = await (await freeDatabase()).execute({ sql: `UPDATE premium_invitations SET published_details=${publish ? "draft_details" : "NULL"},published_password_hash=${publish ? "password_hash" : "NULL"},published_version=${publish ? "version" : "NULL"} WHERE owner_id=? AND version=? AND admin_blocked=0`, args: [user.id, Number(version)] });
   if (!result.rowsAffected) throw new StudioError(409, "This draft changed. Reload before publishing.");
   return snapshot(user);
 }
 async function live(slug: string) {
-  const row = (await (await freeDatabase()).execute({ sql: "SELECT * FROM premium_invitations WHERE slug=? AND published_details IS NOT NULL", args: [slug] })).rows[0];
-  if (!row) throw new StudioError(404, "This invitation is not available. Please contact the couple.");
+  const row = (await (await freeDatabase()).execute({ sql: "SELECT * FROM premium_invitations WHERE slug=? AND published_details IS NOT NULL AND admin_blocked=0", args: [slug] })).rows[0];
+  if (!row || row.admin_blocked) throw new StudioError(404, "This invitation is not available. Please contact the couple.");
   return row;
 }
 async function checkAccess(row: Row, access?: string) {
@@ -171,12 +172,12 @@ export async function replyToInvitation(slug: string, input: Record<string, unkn
     const result = await db.execute({ sql: `UPDATE premium_guests SET status=?,reply=?,replied_at=? WHERE token=? AND invitation_id=?
       AND (table_id='' OR (SELECT COALESCE(SUM(CASE WHEN status='declined' THEN 0 ELSE MAX(1,COALESCE(CAST(json_extract(reply,'$.headCount') AS INTEGER),1)) END),0) FROM premium_guests WHERE invitation_id=? AND table_id=? AND token<>?) + ? <=
         COALESCE((SELECT CAST(json_extract(value,'$.capacity') AS INTEGER) FROM premium_invitations,json_each(draft_details,'$.seatingTables') WHERE premium_invitations.id=? AND json_extract(value,'$.id')=?),-1))
-      AND EXISTS(SELECT 1 FROM premium_invitations WHERE id=? AND published_details IS NOT NULL)`,
+      AND EXISTS(SELECT 1 FROM premium_invitations WHERE id=? AND published_details IS NOT NULL AND admin_blocked=0)`,
       args: [status, JSON.stringify(reply), new Date().toISOString(), code, String(row.id), String(row.id), String(g.table_id), code, reply.headCount, String(row.id), String(g.table_id), String(row.id)] });
     if (!result.rowsAffected) throw new StudioError(409, "Please contact the couple to arrange seats for your updated party size.");
   } else {
     try {
-      const result = await db.execute({ sql: "INSERT INTO premium_guests(token,invitation_id,name,name_key,status,reply,replied_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM premium_invitations WHERE id=? AND published_details IS NOT NULL)", args: [code, String(row.id), name, name.toLowerCase(), status, JSON.stringify(reply), new Date().toISOString(), String(row.id)] });
+      const result = await db.execute({ sql: "INSERT INTO premium_guests(token,invitation_id,name,name_key,status,reply,replied_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM premium_invitations WHERE id=? AND published_details IS NOT NULL AND admin_blocked=0)", args: [code, String(row.id), name, name.toLowerCase(), status, JSON.stringify(reply), new Date().toISOString(), String(row.id)] });
       if (!result.rowsAffected) throw new StudioError(409, "This invitation is no longer accepting replies.");
     } catch (error) { if (String(error).includes("UNIQUE")) throw new StudioError(409, "Please use your personal invitation link to update your reply."); throw error; }
   }
@@ -204,8 +205,8 @@ export async function mediaFile(id: string, ownerId: string | undefined, accessF
   const db = await freeDatabase();
   const media = (await db.execute({ sql: "SELECT * FROM premium_media WHERE id=?", args: [id] })).rows[0];
   if (!media) throw new StudioError(404, "Media not found.");
-  if (ownerId !== media.owner_id) {
-    const rows = (await db.execute({ sql: "SELECT * FROM premium_invitations WHERE owner_id=? AND published_details IS NOT NULL", args: [String(media.owner_id)] })).rows;
+  if (ownerId !== String(media.owner_id)) {
+    const rows = (await db.execute({ sql: "SELECT * FROM premium_invitations WHERE owner_id=? AND published_details IS NOT NULL AND admin_blocked=0", args: [String(media.owner_id)] })).rows;
     let allowed = false;
     for (const row of rows) {
       const details = JSON.parse(String(row.published_details)) as PremiumDetails;

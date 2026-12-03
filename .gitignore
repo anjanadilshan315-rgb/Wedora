@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/.qa/
+/lint-results.json
 
 # next.js
 /.next/

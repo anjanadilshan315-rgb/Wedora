@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { accountSession, authenticate, endSession, snapshot, saveDraft, publishInvitation, addGuest, removeGuest,
+import { accountSession, linkSession, authenticate, endSession, snapshot, saveDraft, publishInvitation, addGuest, removeGuest,
   publicInvitation, replyToInvitation, rateLimit, SESSION_COOKIE, SESSION_SECONDS, StudioError } from "@/lib/server/free-studio";
 
 export const runtime = "nodejs";
@@ -41,12 +41,18 @@ async function handle(request: NextRequest, context: Context) {
       if (!sameSite) throw new StudioError(403, "Please submit this form from the Liora website.");
     }
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+    if (route === "auth/link" && method === "POST") {
+      const result = await linkSession((await body(request)).accessToken);
+      const response = json({ user: result.user, session: "session" in result ? result.session : undefined });
+      response.cookies.set(SESSION_COOKIE,result.sessionToken,cookieOptions(request));
+      return response;
+    }
     if (method === "POST" && (route === "auth/login" || route === "auth/register")) {
       await rateLimit(`auth:${ip}`, 15, 900);
       const input = await body(request);
       await rateLimit(`email:${String(input.email).trim().toLowerCase()}`, 10, 900);
       const result = await authenticate(route === "auth/register" ? "register" : "login", input);
-      const response = json({ user: result.user });
+      const response = json({ user: result.user, session: "session" in result ? result.session : undefined });
       response.cookies.set(SESSION_COOKIE, result.sessionToken, cookieOptions(request));
       return response;
     }

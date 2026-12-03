@@ -17,8 +17,7 @@ function PublishedInvitation() {
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
-    setInvitation(null);
-    setError("");
+
     studioRequest<PublicFreeInvitation>(`public/${encodeURIComponent(slug)}${query}`)
       .then((result) => { if (!cancelled) setInvitation(result); })
       .catch((reason: Error) => { if (!cancelled) setError(reason.message); });
@@ -39,6 +38,12 @@ function PublishedInvitation() {
   return <FreeInvitationTemplate key={invitation.guest ? "identified" : "open"} details={invitation.details} guestName={invitation.guest?.name} actions={actions} />;
 }
 
+function InvitationRoute() {
+  const { slug } = useParams<{ slug: string }>();
+  const guest = useSearchParams().get("guest") || "";
+  return <PublishedInvitation key={JSON.stringify([slug, guest])} />;
+}
+
 export default function CelebrationPage() {
-  return <Suspense fallback={<p role="status" className="p-20 text-center">Opening your invitation…</p>}><PublishedInvitation /></Suspense>;
+  return <Suspense fallback={<p role="status" className="p-20 text-center">Opening your invitation…</p>}><InvitationRoute /></Suspense>;
 }

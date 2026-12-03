@@ -57,10 +57,11 @@ async function ownedInvitation(ownerId: string) {
 
 export async function publishInvitation(user: { id: string; email: string }, version: unknown, publish: boolean) {
   const row = await ownedInvitation(user.id);
+  if (publish && row.admin_blocked) throw new StudioError(403, "This invitation has been blocked by the admin team. Please contact support.");
   if (publish) validateDetails(JSON.parse(String(row.draft_details)), true);
   if (!Number.isSafeInteger(version)) throw new StudioError(400, "Reload your draft before publishing.");
   const result = await (await freeDatabase()).execute({ sql: `UPDATE standard_invitations SET published_details=${publish ? "draft_details" : "NULL"},
-    published_version=${publish ? "version" : "NULL"} WHERE owner_id=? AND version=?`, args: [user.id, Number(version)] });
+    published_version=${publish ? "version" : "NULL"} WHERE owner_id=? AND version=? AND admin_blocked=0`, args: [user.id, Number(version)] });
   if (!result.rowsAffected) throw new StudioError(409, "This draft changed in another tab. Reload it before publishing.");
   return snapshot(user);
 }
@@ -90,9 +91,9 @@ export async function removeGuest(user: { id: string; email: string }, guestToke
 
 export async function publicInvitation(slug: string, guestToken?: string): Promise<PublicStandardInvitation> {
   const db = await freeDatabase();
-  const result = await db.execute({ sql: "SELECT id,published_details FROM standard_invitations WHERE slug=? AND published_details IS NOT NULL", args: [slug] });
+  const result = await db.execute({ sql: "SELECT * FROM standard_invitations WHERE slug=? AND published_details IS NOT NULL AND admin_blocked=0", args: [slug] });
   const row = result.rows[0];
-  if (!row) throw new StudioError(404, "This invitation is not published. Please check with the couple.");
+  if (!row || row.admin_blocked) throw new StudioError(404, "This invitation is not published. Please check with the couple.");
   let guest = null;
   if (guestToken) {
     const found = await db.execute({ sql: "SELECT name,status,reply FROM standard_guests WHERE invitation_id=? AND token=?", args: [String(row.id), guestToken] });
@@ -121,7 +122,7 @@ export async function replyToInvitation(slug: string, input: Record<string, unkn
       const result = await db.execute({ sql: `INSERT INTO standard_guests(token,invitation_id,name,name_key,status,replied_at,reply)
         SELECT ?,?,?,?,?,?,? WHERE (SELECT count(*) FROM standard_guests WHERE invitation_id=?) < ?
         AND (SELECT COALESCE(SUM(CASE WHEN reply IS NULL THEN 1 ELSE MAX(1,CAST(json_extract(reply,'$.headCount') AS INTEGER)) END),0) FROM standard_guests WHERE invitation_id=?) + ? <= ?
-        AND EXISTS(SELECT 1 FROM standard_invitations WHERE id=? AND published_details IS NOT NULL)`,
+        AND EXISTS(SELECT 1 FROM standard_invitations WHERE id=? AND published_details IS NOT NULL AND admin_blocked=0)`,
         args: [code, String(row.id), name, name.toLowerCase(), status, new Date().toISOString(), JSON.stringify(reply), String(row.id), STANDARD_PLAN.guestLimit, String(row.id), Math.max(1, reply.headCount), STANDARD_PLAN.guestLimit, String(row.id)] });
       if (!result.rowsAffected) throw new StudioError(409, "Replies are currently unavailable. Please contact the couple directly.");
     } catch (error) {
@@ -131,7 +132,7 @@ export async function replyToInvitation(slug: string, input: Record<string, unkn
   } else {
     const result = await db.execute({ sql: `UPDATE standard_guests SET status=?,replied_at=?,reply=? WHERE token=? AND invitation_id=?
       AND (SELECT COALESCE(SUM(CASE WHEN reply IS NULL THEN 1 ELSE MAX(1,CAST(json_extract(reply,'$.headCount') AS INTEGER)) END),0) FROM standard_guests WHERE invitation_id=? AND token<>?) + ? <= ?
-      AND EXISTS(SELECT 1 FROM standard_invitations WHERE id=? AND published_details IS NOT NULL)`, args: [status, new Date().toISOString(), JSON.stringify(reply), code, String(row.id), String(row.id), code, Math.max(1, reply.headCount), STANDARD_PLAN.guestLimit, String(row.id)] });
+      AND EXISTS(SELECT 1 FROM standard_invitations WHERE id=? AND published_details IS NOT NULL AND admin_blocked=0)`, args: [status, new Date().toISOString(), JSON.stringify(reply), code, String(row.id), String(row.id), code, Math.max(1, reply.headCount), STANDARD_PLAN.guestLimit, String(row.id)] });
     if (!result.rowsAffected) throw new StudioError(409, "This invitation link is no longer active.");
   }
   return { code, invitation: await publicInvitation(slug, code) };

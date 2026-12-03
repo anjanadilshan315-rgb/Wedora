@@ -1,17 +1,19 @@
-import { createClient, type Client } from "@libsql/client";
+import { createClient } from "@libsql/client";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { openStudioMysql, type StudioDatabase } from "./studio-mysql";
 
-let database: Promise<Client> | undefined;
+let database: Promise<StudioDatabase> | undefined;
 
-/** SQLite locally; a remote libSQL URL can be used on hosted deployments. */
-export function freeDatabase(): Promise<Client> {
+/** MySQL by default. Explicit libSQL URLs remain available for isolated fixtures. */
+export function freeDatabase(): Promise<StudioDatabase> {
   if (!database) database = openDatabase().catch((error) => { database = undefined; throw error; });
   return database;
 }
 
 async function openDatabase() {
   const configured = process.env.FREE_DATABASE_URL;
+  if (!configured) return openStudioMysql();
   if (process.env.NODE_ENV === "production" && (!configured || configured.startsWith("file:")) && process.env.FREE_ALLOW_LOCAL_DATABASE !== "true") {
     throw new Error("Configure FREE_DATABASE_URL, or enable FREE_ALLOW_LOCAL_DATABASE on a server with persistent disk.");
   }
@@ -24,7 +26,7 @@ async function openDatabase() {
     `CREATE TABLE IF NOT EXISTS studio_invitations (
       id TEXT PRIMARY KEY, owner_id TEXT NOT NULL UNIQUE REFERENCES studio_users(id), slug TEXT NOT NULL UNIQUE,
       plan TEXT NOT NULL DEFAULT 'free' CHECK (plan = 'free'), draft_details TEXT NOT NULL,
-      published_details TEXT, version INTEGER NOT NULL DEFAULT 1, published_version INTEGER, updated_at TEXT NOT NULL
+      published_details TEXT, version INTEGER NOT NULL DEFAULT 1, published_version INTEGER, admin_blocked INTEGER NOT NULL DEFAULT 0, admin_notes TEXT, updated_at TEXT NOT NULL
     )`,
     `CREATE TABLE IF NOT EXISTS studio_guests (
       token TEXT PRIMARY KEY, invitation_id TEXT NOT NULL REFERENCES studio_invitations(id), name TEXT NOT NULL,
@@ -35,7 +37,7 @@ async function openDatabase() {
     `CREATE TABLE IF NOT EXISTS basic_invitations (
       id TEXT PRIMARY KEY, owner_id TEXT NOT NULL UNIQUE REFERENCES studio_users(id), slug TEXT NOT NULL UNIQUE,
       draft_details TEXT NOT NULL, published_details TEXT, version INTEGER NOT NULL DEFAULT 1,
-      published_version INTEGER, updated_at TEXT NOT NULL
+      published_version INTEGER, admin_blocked INTEGER NOT NULL DEFAULT 0, admin_notes TEXT, updated_at TEXT NOT NULL
     )`,
     `CREATE TABLE IF NOT EXISTS basic_guests (
       token TEXT PRIMARY KEY, invitation_id TEXT NOT NULL REFERENCES basic_invitations(id), name TEXT NOT NULL,
@@ -46,7 +48,7 @@ async function openDatabase() {
     `CREATE TABLE IF NOT EXISTS standard_invitations (
       id TEXT PRIMARY KEY, owner_id TEXT NOT NULL UNIQUE REFERENCES studio_users(id), slug TEXT NOT NULL UNIQUE,
       draft_details TEXT NOT NULL, published_details TEXT, version INTEGER NOT NULL DEFAULT 1,
-      published_version INTEGER, updated_at TEXT NOT NULL
+      published_version INTEGER, admin_blocked INTEGER NOT NULL DEFAULT 0, admin_notes TEXT, updated_at TEXT NOT NULL
     )`,
     `CREATE TABLE IF NOT EXISTS standard_guests (
       token TEXT PRIMARY KEY, invitation_id TEXT NOT NULL REFERENCES standard_invitations(id), name TEXT NOT NULL,
@@ -57,7 +59,7 @@ async function openDatabase() {
     `CREATE TABLE IF NOT EXISTS premium_invitations (
       id TEXT PRIMARY KEY, owner_id TEXT NOT NULL UNIQUE REFERENCES studio_users(id), slug TEXT NOT NULL UNIQUE,
       draft_details TEXT NOT NULL, published_details TEXT, version INTEGER NOT NULL DEFAULT 1,
-      published_version INTEGER, updated_at TEXT NOT NULL, password_hash TEXT, published_password_hash TEXT,
+      published_version INTEGER, admin_blocked INTEGER NOT NULL DEFAULT 0, admin_notes TEXT, updated_at TEXT NOT NULL, password_hash TEXT, published_password_hash TEXT,
       views INTEGER NOT NULL DEFAULT 0
     )`,
     `CREATE TABLE IF NOT EXISTS premium_guests (
@@ -72,5 +74,5 @@ async function openDatabase() {
     `CREATE TABLE IF NOT EXISTS premium_support (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES studio_users(id), message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'priority-queued', created_at TEXT NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS studio_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)`,
   ], "write");
-  return db;
+  return { dialect: "sqlite" as const, execute: db.execute.bind(db), batch: db.batch.bind(db), close:db.close.bind(db) };
 }

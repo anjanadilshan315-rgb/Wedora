@@ -129,7 +129,7 @@ export default function BasicStudio({ dashboard = false }: { dashboard?: boolean
             });
           }}>
             <label className="text-xs">Email<input className={input} required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-            <label className="text-xs">Password · at least 12 characters<input className={input} required type="password" minLength={12} maxLength={128} autoComplete={authMode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+            <label className="text-xs">Password · at least 8 characters<input className={input} required type="password" minLength={8} maxLength={128} autoComplete={authMode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
             <button className={button} disabled={busy}>{authMode === "register" ? "Create account" : "Sign in"}</button>
           </form>
           <button type="button" className="mt-4 text-xs underline" onClick={() => setAuthMode(authMode === "register" ? "login" : "register")}>{authMode === "register" ? "Already have an account? Sign in" : "Create an account"}</button>

@@ -214,6 +214,7 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
 
 export async function login(email: string, password: string): Promise<Session> {
   const { data } = await api<Session>("/auth/login", { method: "POST", body: { email, password }, auth: false });
+  await linkStudioSession(data.tokens.accessToken);
   setSession(data);
   return data;
 }
@@ -226,6 +227,7 @@ export async function register(input: {
   password: string;
 }): Promise<Session> {
   const { data } = await api<Session>("/auth/register", { method: "POST", body: input, auth: false });
+  await linkStudioSession(data.tokens.accessToken);
   setSession(data);
   return data;
 }
@@ -233,8 +235,17 @@ export async function register(input: {
 export async function logout(): Promise<void> {
   const session = getSession();
   setSession(null);
+  await fetch('/api/free/auth/logout', { method: 'POST' }).catch(() => undefined);
   if (session) {
     await api("/auth/logout", { method: "POST", body: { refreshToken: session.tokens.refreshToken }, auth: false }).catch(() => undefined);
+  }
+}
+
+async function linkStudioSession(accessToken: string) {
+  const response = await fetch('/api/free/auth/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken }) });
+  if (!response.ok) {
+    const result = await response.json();
+    throw new Error(result.error || 'Could not open your invitation studios. Please try again.');
   }
 }
 

@@ -16,21 +16,26 @@
     "test:standard": "node --test tests/standard-invitation.test.cjs tests/standard-studio.integration.test.cjs",
     "test:premium": "node --test tests/premium-invitation.test.cjs tests/premium-studio.integration.test.cjs",
     "test:free": "node --test tests/free-invitation.test.cjs",
-    "test:free:integration": "node --test tests/free-studio.integration.test.cjs"
+    "test:free:integration": "node --test tests/free-studio.integration.test.cjs",
+    "test:shared:mysql": "node tests/shared-mysql-check.cjs",
+    "test:local:browser": "node tests/local-browser-check.cjs"
   },
   "engines": {
     "node": ">=20.9.0"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "bcryptjs": "^3.0.3",
     "framer-motion": "^13.5.0",
     "lucide-react": "^1.49.0",
+    "mysql2": "^3.26.1",
     "next": "16.3.8",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",

@@ -46,7 +46,7 @@ async function handle(request: NextRequest, context: Context) {
       const input = await body(request);
       await rateLimit(`email:${String(input.email).trim().toLowerCase()}`, 10, 900);
       const result = await authenticate(route === "auth/register" ? "register" : "login", input);
-      const response = json({ user: result.user });
+      const response = json({ user: result.user, session: "session" in result ? result.session : undefined });
       response.cookies.set(SESSION_COOKIE, result.sessionToken, cookieOptions(request));
       return response;
     }

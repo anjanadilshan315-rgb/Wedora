@@ -19,6 +19,8 @@ function GuestInvitation({ detailsText, guest }: { detailsText: string; guest: s
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      // Restore browser storage after hydration so server and initial client markup agree.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (typeof saved?.name === "string" && typeof saved.attending === "boolean") setReply(saved);
     } catch { /* A guest can still reply when saved browser data is unreadable. */ }
     setReady(true);

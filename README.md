@@ -66,9 +66,30 @@ If the message is **Module not found: Can't resolve '@libsql/client'**, run
 cross-platform copied install that still fails, stop the server and run
 `npm ci --include=dev --include=optional`, then `npm run dev`.
 
-Each laptop uses its own local Free Studio database during development.
-To access the same saved accounts and invitations from multiple computers,
-configure the same remote database as described in the Free Studio guide.
+All four invitation studios now use the same XAMPP MySQL `wedora` database
+and `customers` accounts as the Express backend. Start XAMPP MySQL, apply
+`../backend/database/schema.sql`, and start the backend on port 5000 before
+using the studios. Copy the server-only `DB_*` settings from `.env.example`
+into `.env.local`; the default local root account has no password. Leave
+`FREE_DATABASE_URL` unset for this shared MySQL setup. Explicit SQLite/libSQL
+URLs are retained for isolated regression fixtures.
+
+Customer login opens all four studios. The customer's `/dashboard` lists
+studio invitations, and the sales dashboard at `http://localhost:3001/studios`
+can review guests, edit draft details, publish/unpublish, block invitations,
+and update Premium priority support requests. A blocked invitation cannot be
+republished by its owner. Password resets/deactivation revoke studio sessions.
+
+For photo-heavy drafts and Premium uploads, XAMPP MySQL needs
+`max_allowed_packet=64M` under `[mysqld]` in `C:\xampp\mysql\bin\my.ini`.
+`../backend/scripts/configure-xampp-packet.ps1` makes this change with a backup.
+After changing the server setting, restart MySQL and the Node servers.
+
+With all three servers running, `npm run test:shared:mysql` exercises the real
+shared database with labelled sample invitations; `npm run test:local:browser`
+uses the installed Edge browser to check pages, customer/admin login, the
+invitation wizard, contact messages and studio administration. These commands
+keep sample data for inspection. `.qa/` contains test results and screenshots.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

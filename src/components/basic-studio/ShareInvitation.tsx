@@ -13,6 +13,8 @@ export default function ShareInvitation({ path, title, invitationStyle = false }
   useEffect(() => {
     let cancelled = false;
     const address = new URL(path, window.location.origin).href;
+    // Initialize browser-only URLs after hydration; the QR result arrives asynchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUrl(address); setQr(""); setNotice("");
     QRCode.toDataURL(address, { width: 320, margin: 4, errorCorrectionLevel: "M", color: { dark: "#38372e", light: "#ffffff" } })
       .then((image) => { if (!cancelled) setQr(image); })

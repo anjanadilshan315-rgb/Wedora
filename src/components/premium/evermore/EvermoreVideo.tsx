@@ -20,6 +20,8 @@ export default function EvermoreVideo({
   const [paused, setPaused] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
+    // A different media source can recover from a previous video's error.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUnavailable(false);
     userPaused.current = false;
   }, [source]);

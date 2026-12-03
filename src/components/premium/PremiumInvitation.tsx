@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, CalendarDays, Download, Heart, Image, MapPin, Music2, Pause, Play, Volume2, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Download, Heart, Image as ImageIcon, MapPin, Music2, Pause, Play, Volume2, X } from "lucide-react";
 import { EVERMORE_PHOTOS, type PremiumDetails, type PremiumReply, type PublicPremiumInvitation } from "@/lib/premium-invitation";
 import { standardAppearance } from "@/lib/standard-appearance";
 import { downloadInvitationVideo } from "@/lib/invitation-video";
@@ -143,7 +143,7 @@ export default function PremiumInvitation({ details, demo = false, preview = fal
         {(sharePath || details.whatsapp) && <section className={styles.share}><h2>Love is better <em>together.</em></h2>{sharePath && <ShareInvitation path={sharePath} title={`${details.brideName} & ${details.groomName} · Wedding invitation`} invitationStyle />}{details.whatsapp && <a className={styles.secondaryButton} href={`https://wa.me/${details.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">A note to the couple <ArrowUpRight size={13} /></a>}</section>}
         <footer className={styles.footer}><span>WITH LOVE, ALWAYS</span><strong>{details.brideName} <i>&amp;</i> {details.groomName}</strong><p>{formatDateLong(details.weddingDate)}</p><button type="button" onClick={() => { setOpened(false); setOpening(false); root.current?.scrollIntoView({ block: "start" }); }}>{isEvermore ? "Watch our beginning again" : isWalawwa ? "Open the doors again" : "Open the envelope again"}</button></footer>
       </main>
-      <nav className={styles.bottomNav} aria-label="Invitation sections"><a href="#premium-home"><Heart size={16} /><span>Our day</span></a><a href="#premium-events"><CalendarDays size={16} /><span>Details</span></a><a className={styles.navReply} href="#premium-rsvp"><span>{details.brideName[0]}<i>&amp;</i>{details.groomName[0]}</span></a><a href="#premium-gallery"><Image size={16} /><span>Memories</span></a><a href="#premium-rsvp"><ArrowUpRight size={16} /><span>Reply</span></a></nav>
+      <nav className={styles.bottomNav} aria-label="Invitation sections"><a href="#premium-home"><Heart size={16} /><span>Our day</span></a><a href="#premium-events"><CalendarDays size={16} /><span>Details</span></a><a className={styles.navReply} href="#premium-rsvp"><span>{details.brideName[0]}<i>&amp;</i>{details.groomName[0]}</span></a><a href="#premium-gallery"><ImageIcon size={16} /><span>Memories</span></a><a href="#premium-rsvp"><ArrowUpRight size={16} /><span>Reply</span></a></nav>
     </>}
     {error && <p role="alert" className={styles.feedback}>{error}<button type="button" aria-label="Dismiss error" onClick={() => setError("")}><X size={14} /></button></p>}
     {notice && <p role="status" className={styles.feedback}>{notice}<button type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={14} /></button></p>}

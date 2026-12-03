@@ -17,7 +17,7 @@ function Invitation() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    setInvitation(null); setError(""); setLocked(false);
+
     premiumRequest<PublicPremiumInvitation>(`public/${encodeURIComponent(slug)}${query}`).then((data) => { if (!cancelled) setInvitation(data); }).catch((reason) => { if (!cancelled) { if (reason instanceof PremiumRequestError && reason.status === 423) setLocked(true); else setError(reason.message); } });
     return () => { cancelled = true; };
   }, [slug, query]);
@@ -26,4 +26,10 @@ function Invitation() {
   if (!invitation) return <p role="status" className="min-h-screen bg-[#f7e9ec] p-20 text-center text-sm">Opening your invitation…</p>;
   return <PremiumInvitation details={invitation.details} guest={invitation.guest} sharePath={`/celebrate/premium/${slug}`} submitRsvp={async (input) => { setInvitation(await premiumRequest<PublicPremiumInvitation>(`public/${slug}/rsvp${query}`, "POST", input)); }} />;
 }
-export default function Page() { return <Suspense fallback={<p className="p-20 text-center">Opening your invitation…</p>}><Invitation /></Suspense>; }
+function InvitationRoute() {
+  const { slug } = useParams<{ slug: string }>();
+  const guest = useSearchParams().get("guest") || "";
+  return <Invitation key={JSON.stringify([slug, guest])} />;
+}
+
+export default function Page() { return <Suspense fallback={<p className="p-20 text-center">Opening your invitation…</p>}><InvitationRoute /></Suspense>; }

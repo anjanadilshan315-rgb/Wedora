@@ -22,6 +22,7 @@ import { formatDateLong } from "@/components/invitation/format";
 import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/lib/use-session";
 import type { GuestStats, Invitation, InvitationSummary } from "@/lib/types";
+import StudioInvitations from "@/components/dashboard/StudioInvitations";
 
 const TOTAL_STEPS = 6;
 
@@ -246,6 +247,7 @@ export default function DashboardPage() {
         </div>
       )}
 
+      <StudioInvitations />
       {invitations === null ? (
         <Spinner label="Loading your invitations…" />
       ) : invitations.length === 0 ? (

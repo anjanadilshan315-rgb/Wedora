@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Heart, Mail, Phone, MapPin, Send, MessageCircle } from "lucide-react";
 import Footer from "@/components/Footer";
 import SiteHeader from "@/components/SiteHeader";
+import { api, errorMessage } from "@/lib/api";
 
 export default function ContactPage() {
   
@@ -13,23 +14,19 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMsg("");
 
-    const whatsappMessage = [
-      "Hi! I have a question about my wedding invitation.",
-      `Name: ${formData.name}`,
-      `Email: ${formData.email}`,
-      formData.phone ? `Phone: ${formData.phone}` : "",
-      formData.subject ? `Subject: ${formData.subject}` : "",
-      `Message: ${formData.message}`,
-    ].filter(Boolean).join("\n");
-
-    window.open(`https://wa.me/94768560229?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
-    setSubmitted(true);
-    setIsSubmitting(false);
+    try {
+      await api('/public/contact', { method: 'POST', body: formData, auth: false });
+      setSubmitted(true);
+    } catch (error) {
+      setErrorMsg(errorMessage(error, 'Could not send your message. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
