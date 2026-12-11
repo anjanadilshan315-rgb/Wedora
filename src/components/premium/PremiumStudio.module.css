@@ -582,6 +582,22 @@
   gap: 15px;
 }
 
+.guestImport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px dashed #e1d2cf;
+  border-radius: 10px;
+  background: #faf5f1;
+}
+
+.guestImport p { margin: 0; font-size: 11px; }
+.guestImport small { display: block; margin-top: 5px; color: #796867; font-size: 9px; }
+
 .addGuest>label {
   flex: 1;
   min-width: 200px;
