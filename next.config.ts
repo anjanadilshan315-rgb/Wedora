@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Keep build-time environment values out of the persistent Turbopack cache.
+    turbopackFileSystemCacheForBuild: false,
+  },
   images: {
     qualities: [75, 90],
   },
