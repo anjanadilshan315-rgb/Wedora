@@ -6,7 +6,7 @@
     "setup": "npm install --include=dev --include=optional",
     "predev": "node scripts/check-dependencies.cjs --dev --install",
     "dev": "next dev -p 3000",
-    "prebuild": "node scripts/check-dependencies.cjs --dev",
+    "prebuild": "node scripts/check-dependencies.cjs --dev && rm -rf .next/cache/turbopack .netlify/.next/cache/turbopack",
     "build": "next build",
     "prestart": "node scripts/check-dependencies.cjs",
     "start": "next start -p 3000",
