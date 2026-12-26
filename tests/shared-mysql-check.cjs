@@ -1,4 +1,4 @@
-// Local end-to-end checks against the running website, API and XAMPP MySQL.
+// Local end-to-end checks against the running website, API and configured MySQL.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const mysql=require('mysql2/promise');
@@ -8,7 +8,7 @@ const {BASIC_SAMPLE}=load('src/lib/basic-invitation.ts');
 const {STANDARD_SAMPLE}=load('src/lib/standard-invitation.ts');
 const {PREMIUM_SAMPLE}=load('src/lib/premium-invitation.ts');
 const base=process.env.QA_WEBSITE_URL||'http://localhost:3000';
-const api=process.env.QA_API_URL||'http://localhost:5000/api/v1';
+const api=process.env.QA_API_URL||'http://localhost:3001/api/v1';
 const jar=new Map();let checks=0,adminToken;
 const tag=Date.now();const samples=[];
 async function studio(plan,route,method='GET',body,cookies=jar,status=200){
@@ -21,7 +21,14 @@ async function admin(route,method='GET',body,status=200){
   const result=res.status===204?{}:await res.json();assert.equal(res.status,status,`${route}: ${JSON.stringify(result)}`);checks++;return result.data;
 }
 (async()=>{
-  const db=await mysql.createConnection({host:'127.0.0.1',port:3306,user:'root',password:'',database:'wedora'});
+  const host=process.env.DB_HOST||'127.0.0.1';
+  const caPath=process.env.DB_SSL_CA;
+  if(/\.tidbcloud\.com$/i.test(host)&&!caPath)throw new Error('DB_SSL_CA is required for TiDB Cloud connections.');
+  const db=await mysql.createConnection({
+    host,port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER||'root',
+    password:process.env.DB_PASSWORD||'',database:process.env.DB_NAME||'wedora',
+    ssl:caPath?{ca:fs.readFileSync(caPath),minVersion:'TLSv1.2',rejectUnauthorized:true,verifyIdentity:true}:undefined,
+  });
   try{
     const login=await fetch(`${api}/admin/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.com',password:'Admin@12345'})});
     const logged=await login.json();assert.equal(login.status,200);adminToken=logged.data.tokens.accessToken;

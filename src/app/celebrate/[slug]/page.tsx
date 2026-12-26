@@ -9,8 +9,8 @@ import type { PublicFreeInvitation } from "@/lib/free-studio-types";
 import { studioRequest } from "@/lib/free-studio-client";
 
 function PublishedInvitation() {
-  const { slug } = useParams<{ slug: string }>();
-  const search = useSearchParams();
+  const { slug } = useParams<{ slug: string }>()!;
+  const search = useSearchParams()!;
   const token = search.get("guest");
   const query = token ? `?guest=${encodeURIComponent(token)}` : "";
   const [invitation, setInvitation] = useState<PublicFreeInvitation | null>(null);
@@ -39,8 +39,8 @@ function PublishedInvitation() {
 }
 
 function InvitationRoute() {
-  const { slug } = useParams<{ slug: string }>();
-  const guest = useSearchParams().get("guest") || "";
+  const { slug } = useParams<{ slug: string }>()!;
+  const guest = useSearchParams()!.get("guest") || "";
   return <PublishedInvitation key={JSON.stringify([slug, guest])} />;
 }
 

@@ -236,7 +236,7 @@ function SinglePhoto({
 /* ───────────────────────────── Page ───────────────────────────── */
 
 export default function EditInvitationPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>()!;
   const id = Number(params.id);
   const router = useRouter();
 

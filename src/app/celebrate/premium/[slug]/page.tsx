@@ -7,8 +7,8 @@ import { premiumRequest, PremiumRequestError } from "@/lib/premium-studio-client
 import PremiumInvitation from "@/components/premium/PremiumInvitation";
 
 function Invitation() {
-  const { slug } = useParams<{ slug: string }>();
-  const token = useSearchParams().get("guest");
+  const { slug } = useParams<{ slug: string }>()!;
+  const token = useSearchParams()!.get("guest");
   const query = token ? `?guest=${encodeURIComponent(token)}` : "";
   const [invitation, setInvitation] = useState<PublicPremiumInvitation | null>(null);
   const [locked, setLocked] = useState(false);
@@ -27,8 +27,8 @@ function Invitation() {
   return <PremiumInvitation details={invitation.details} guest={invitation.guest} sharePath={`/celebrate/premium/${slug}`} submitRsvp={async (input) => { setInvitation(await premiumRequest<PublicPremiumInvitation>(`public/${slug}/rsvp${query}`, "POST", input)); }} />;
 }
 function InvitationRoute() {
-  const { slug } = useParams<{ slug: string }>();
-  const guest = useSearchParams().get("guest") || "";
+  const { slug } = useParams<{ slug: string }>()!;
+  const guest = useSearchParams()!.get("guest") || "";
   return <Invitation key={JSON.stringify([slug, guest])} />;
 }
 

@@ -21,7 +21,7 @@ const NAV = [
 /** Every /dashboard page requires a logged-in customer. */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname()!;
   const { session, ready } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);

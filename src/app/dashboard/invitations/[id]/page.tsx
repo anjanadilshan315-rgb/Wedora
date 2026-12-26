@@ -8,7 +8,7 @@ import type { InvitationSummary } from "@/lib/types";
 
 /** /dashboard/invitations/:id → the guests page once paid, otherwise the step form. */
 export default function InvitationRedirectPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>()!;
   const router = useRouter();
 
   useEffect(() => {

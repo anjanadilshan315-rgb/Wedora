@@ -6,7 +6,7 @@
  * - Throws ApiError with the backend's `code`, `message` and field `details`.
  */
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "/api/v1").replace(/\/$/, "");
 
 const SESSION_KEY = "wedora.customer.session";
 const SESSION_EVENT = "wedora:session";

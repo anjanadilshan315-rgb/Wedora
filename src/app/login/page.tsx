@@ -19,7 +19,7 @@ export default function LoginPage() {
 
 function LoginContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const next = searchParams.get("next");
   const template = searchParams.get("template");
 

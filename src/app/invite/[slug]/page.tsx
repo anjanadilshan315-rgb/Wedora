@@ -21,7 +21,7 @@ function Spinner() {
 /* ─────────────── Template gallery previews (/invite/demo-…) ─────────────── */
 
 function DemoInvitation({ slug }: { slug: string }) {
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const design = designForDemoSlug(slug)!;
   const data = useMemo(() => sampleInvitation(design.code, searchParams.get("guest")), [design.code, searchParams]);
   const [wishes, setWishes] = useState<WishItem[]>([]);
@@ -63,7 +63,7 @@ function readStoredCode(slug: string): string | null {
 }
 
 function LiveInvitation({ slug }: { slug: string }) {
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const urlCode = searchParams.get("code");
   const urlGuest = searchParams.get("guest");
 
@@ -165,7 +165,7 @@ function LiveInvitation({ slug }: { slug: string }) {
 }
 
 function InviteContent() {
-  const params = useParams<{ slug: string }>();
+  const params = useParams<{ slug: string }>()!;
   const slug = decodeURIComponent(params.slug);
   return designForDemoSlug(slug) ? <DemoInvitation slug={slug} /> : <LiveInvitation slug={slug} />;
 }

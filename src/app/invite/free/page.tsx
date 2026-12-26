@@ -48,7 +48,7 @@ function GuestInvitation({ detailsText, guest }: { detailsText: string; guest: s
 }
 
 function ReadInvitationLink() {
-  const search = useSearchParams();
+  const search = useSearchParams()!;
   const detailsText = search.get("details") || "";
   const guest = search.get("guest")?.slice(0, 150) || null;
   return <GuestInvitation key={`${detailsText}:${guest}`} detailsText={detailsText} guest={guest} />;

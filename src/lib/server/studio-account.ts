@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { freeDatabase } from "./free-database";
 import type { Session } from "../api";
 
-const apiUrl = () => process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+const apiUrl = () => process.env.API_INTERNAL_URL || `${process.env.WEBSITE_URL || "http://localhost:3000"}/api/v1`;
 export class AccountError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }

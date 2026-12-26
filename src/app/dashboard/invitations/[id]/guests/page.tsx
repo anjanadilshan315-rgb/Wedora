@@ -81,7 +81,7 @@ interface GuestFormState {
 }
 
 export default function GuestsPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>()!;
   const invitationId = Number(params.id);
   const base = `/customer/invitations/${invitationId}`;
 

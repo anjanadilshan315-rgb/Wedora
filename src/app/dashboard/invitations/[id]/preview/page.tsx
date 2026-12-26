@@ -21,7 +21,7 @@ const PREVIEW_ACTIONS: InvitationInteractions = {
 
 /** The couple's own preview — works for drafts too; RSVP and wishes are disabled. */
 export default function PreviewInvitationPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>()!;
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [error, setError] = useState("");
 

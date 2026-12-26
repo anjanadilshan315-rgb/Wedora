@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import mysql, { type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import type { InStatement, Row } from "@libsql/client";
 
@@ -9,7 +10,7 @@ export interface StudioDatabase {
   close(): void | Promise<void>;
 }
 
-// XAMPP max_allowed_packet=64M accommodates Premium media and embedded photos.
+// The MySQL server must allow packets large enough for Premium media and photos.
 // The studio services also support explicit SQLite fixtures. Keep dialect handling
 // here; the running application uses the same MySQL database as the backend.
 function mysqlSql(sql: string) {
@@ -22,9 +23,17 @@ function mysqlSql(sql: string) {
 
 export function openStudioMysql(): StudioDatabase {
   const database = process.env.DB_NAME || "wedora";
+  const host = process.env.DB_HOST || "127.0.0.1";
+  const caPath = process.env.DB_SSL_CA;
+  if (/\.tidbcloud\.com$/i.test(host) && !caPath) {
+    throw new Error("DB_SSL_CA is required for TiDB Cloud connections.");
+  }
   const pool = mysql.createPool({
-    host: process.env.DB_HOST || "127.0.0.1", port: Number(process.env.DB_PORT || 3306),
+    host, port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || "root", password: process.env.DB_PASSWORD || "", database,
+    ssl: caPath ? {
+      ca: readFileSync(caPath), minVersion: "TLSv1.2", rejectUnauthorized: true, verifyIdentity: true,
+    } : undefined,
     charset: "utf8mb4_unicode_ci", timezone: "Z", connectionLimit: 10,
     supportBigNumbers: true, bigNumberStrings: false,
   });

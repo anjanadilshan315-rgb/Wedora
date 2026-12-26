@@ -1,4 +1,4 @@
-// Requires local backend (:5000), website (:3000), dashboard (:3001), and Edge.
+// Requires the website (:3000), dashboard (:3001), and Edge.
 const { chromium, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
